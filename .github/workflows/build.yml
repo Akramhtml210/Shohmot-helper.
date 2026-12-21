@@ -11,21 +11,19 @@ jobs:
       ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Install Gradle & Build APK
+      - name: Prepare SDK & Build APK
         run: |
-          if [ ! -f "./gradlew" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq gradle
-            gradle wrapper --gradle-version 8.5
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
           fi
-          chmod +x ./gradlew
-          ./gradlew assembleDebug --stacktrace
-
       - uses: actions/upload-artifact@v4
         with:
           name: ChessHelper-APK
